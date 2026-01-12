@@ -1,8 +1,7 @@
-import { getUserFromCookies } from '@/utils/server'
+import { getUserFromCookies } from '@/app/utils/server'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import LogoutButton from './LogoutButton'
 
 export default async function UserPage() {
   const cookieStore = await cookies()
@@ -23,9 +22,8 @@ export default async function UserPage() {
           </p>
         </div>
         <div className='flex gap-4'>
-          <LogoutButton />
-          <Link 
-            href='/pages/home' 
+          <Link
+            href='/pages/home'
             className='inline-block bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-md text-center transition-colors'
           >
             首页

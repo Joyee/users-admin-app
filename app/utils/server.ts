@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken'
+import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
 
 /**
@@ -12,7 +13,7 @@ export const getUserFromCookies = async (cookies: { get: (name: string) => { val
   if (!token) {
     return null
   }
-  
+
   try {
     const jwtSecret = process.env.JWT_SECRET
     if (!jwtSecret) {
@@ -35,14 +36,34 @@ export const getUserFromCookies = async (cookies: { get: (name: string) => { val
 }
 
 /**
+ * 验证用户身份，如果未登录则返回 401 响应
+ * @param request - NextRequest 对象
+ * @returns 如果已登录返回用户对象，否则返回错误响应
+ */
+export async function requireAuth(request: NextRequest): Promise<
+  | { user: Awaited<ReturnType<typeof getUserFromCookies>>; error: null }
+  | { user: null; error: NextResponse }
+> {
+  const user = await getUserFromCookies(request.cookies)
+  if (!user) {
+    return {
+      user: null,
+      error: NextResponse.json({ error: 'Unauthorized', message: '请先登录' }, { status: 401 }),
+    }
+  }
+  return { user, error: null }
+}
+
+/**
  * 从请求中获取用户信息（用于 Route Handlers）
  * @param request - NextRequest 对象
  * @returns 用户对象或 null
  */
 export const getUserFromRequest = async (request: Request) => {
-  const token = request.headers.get('cookie')
+  const token = request.headers
+    .get('cookie')
     ?.split(';')
-    .find(c => c.trim().startsWith('token='))
+    .find((c) => c.trim().startsWith('token='))
     ?.split('=')[1]
 
   if (!token) {
