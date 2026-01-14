@@ -28,12 +28,19 @@ export async function POST(request: NextRequest) {
       },
     })
 
-    return NextResponse.json({ message: 'success', link }, { status: 201 })
+    return NextResponse.json({ message: 'success', link }, { status: 200 })
   } catch (error) {
     console.error('Create link error:', error)
-    return NextResponse.json(
-      { error: 'Internal Server Error', message: '创建链接失败，请稍后重试' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Internal Server Error', message: '创建链接失败，请稍后重试' }, { status: 500 })
+  }
+}
+
+export async function GET() {
+  try {
+    const links = await prisma.link.findMany({ orderBy: { createdAt: 'desc' } })
+    return NextResponse.json({ data: links }, { status: 200 })
+  } catch (error) {
+    console.error('Get links error:', error)
+    return NextResponse.json({ error: 'Internal Server Error', message: '获取链接失败，请稍后重试' }, { status: 500 })
   }
 }

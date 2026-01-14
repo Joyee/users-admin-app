@@ -1,15 +1,17 @@
-import LogoutButton from '@/app/components/LogoutButton'
-import SubmitLinkForm from '@/app/components/SubmitLinkForm'
 import { getUserFromCookies } from '@/app/utils/server'
 import { cookies } from 'next/headers'
 import Link from 'next/link'
+import LogoutButton from '@/app/components/LogoutButton'
+import LinksList from '@/app/components/LinksList'
+import SubmitLinkForm from '@/app/components/SubmitLinkForm'
+import QueryProvider from '@/app/components/QueryProvider'
 
 export default async function HomePage() {
   const cookieStore = await cookies()
   const user = await getUserFromCookies(cookieStore)
 
   return (
-    <div className='min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50'>
+    <div className='min-h-screen bg-linear-to-br from-blue-50 via-white to-purple-50'>
       {/* 导航栏 */}
       <nav className='bg-white shadow-sm border-b border-gray-200'>
         <div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'>
@@ -108,10 +110,13 @@ export default async function HomePage() {
                   </div>
                   <h3 className='text-lg font-semibold text-gray-500'>帮助</h3>
                 </div>
-                <p className='text-gray-500 text-sm'>即将退出</p>
+                <p className='text-gray-500 text-sm'>即将推出</p>
               </div>
             </div>
-            <SubmitLinkForm />
+            <QueryProvider>
+              <SubmitLinkForm />
+              <LinksList />
+            </QueryProvider>
           </div>
         ) : (
           <div className='bg-white rounded-xl shadow-lg p-12 text-center border border-gray-100'>
